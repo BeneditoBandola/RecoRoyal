@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Preço Sugestão — MG / SP</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #dc2626;
+      --price-color: #0f172a;
+      --border: #e2e8f0;
+      --uf-badge-bg: #fee2e2;
+      --uf-badge-text: #991b1b;
+    }
+
+    body.uf-sp {
+      --bg: #fff7f5;
+      --card: #ffffff;
+      --text: #1e1b1b;
+      --muted: #6b5e5e;
+      --accent: #991b1b;
+      --price-color: #1e1b1b;
+      --border: #fecdd3;
+      --uf-badge-bg: #ffe4e6;
+      --uf-badge-text: #881337;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: border-color 0.25s ease;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .logo-minassal {
+      height: 68px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .titulo-linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .uf-indicador {
+      background: var(--uf-badge-bg);
+      color: var(--uf-badge-text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .banner-img {
+      height: 118px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .barra-uf {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .barra-uf-texto {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .botoes-uf {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-uf {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-uf:hover {
+      color: #0f172a;
+    }
+
+    .btn-uf.ativo-sp {
+      background: #991b1b;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(153, 27, 27, 0.35);
+    }
+
+    .btn-uf.ativo-mg {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .contador {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.25s ease;
+    }
+
+    .img-box {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .corpo {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nome {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .preco-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .preco-sugestao {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--price-color);
+    }
+  </style>
+</head>
+<body class="uf-mg">
+  <div class="container">
+    <header>
+      <div class="header-info">
+        <img
+          src="MINASSAL_LOGOS-03.jpg"
+          alt="Minassal Distribuidora"
+          class="logo-minassal"
+          onerror="this.style.display='none';"
+        />
+        <div>
+          <div class="titulo-linha">
+            <h1>Preço Sugestão</h1>
+            <span id="uf-indicador" class="uf-indicador">TABELA MG</span>
+          </div>
+          <p>Consulta de preços sugestão por estado (MG / SP)</p>
+        </div>
+      </div>
+
+      <img
+        src="royal.png"
+        alt="Royal Canin"
+        class="banner-img"
+        onerror="this.style.display='none';"
+      />
+    </header>
+
+    <div class="barra-uf">
+      <span class="barra-uf-texto">Estado para consulta:</span>
+      <div class="botoes-uf" role="group" aria-label="Selecionar estado">
+        <button id="btn-sp" type="button" class="btn-uf">São Paulo (SP)</button>
+        <button id="btn-mg" type="button" class="btn-uf ativo-mg">Minas Gerais (MG)</button>
+      </div>
+    </div>
+
+    <div class="controles">
+      <input id="busca" type="text" placeholder="Buscar por código Minassal, SKU ou descrição..." />
+      <select id="linha">
+        <option value="TODAS">Todas as linhas</option>
+      </select>
+      <select id="familia">
+        <option value="TODAS">Todas as famílias</option>
+      </select>
+      <select id="peso">
+        <option value="TODOS">Todos os pesos</option>
+      </select>
+      <select id="ordenacao">
+        <option value="padrao">Ordem da tabela</option>
+        <option value="menor_preco">Menor preço sugestão (R$)</option>
+        <option value="maior_preco">Maior preço sugestão (R$)</option>
+      </select>
+    </div>
+
+    <div id="contador" class="contador"></div>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const produtos = [
+      { codigo: "98022", sku: "10100004", descricao: "ACC SHN MINI PUPPY/JR 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 49.90, precoMG: 52.40 },
+      { codigo: "98024", sku: "10100008", descricao: "ACC SHN MINI PUPPY/JR 7,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 249.90, precoMG: 262.39 },
+      { codigo: "98328", sku: "10100019", descricao: "ACC SHN MINI PUPPY/JR 2,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 109.90, precoMG: 115.40 },
+      { codigo: "97991", sku: "10100104", descricao: "ACC SHN MINI AD 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 52.90, precoMG: 55.54 },
+      { codigo: "97993", sku: "10100108", descricao: "ACC SHN MINI AD 7,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 249.90, precoMG: 262.40 },
+      { codigo: "98357", sku: "10100119", descricao: "ACC SHN MINI AD 2,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98019", sku: "10100404", descricao: "ACC SHN MINI LIGHT 1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 1.0, precoSP: 63.90, precoMG: 67.10 },
+      { codigo: "98021", sku: "10100408", descricao: "ACC SHN MINI LIGHT 7,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98331", sku: "10100419", descricao: "ACC SHN MINI LIGHT 2,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 2.5, precoSP: 139.90, precoMG: 146.90 },
+      { codigo: "97994", sku: "10100604", descricao: "ACC SHN MINI IND PUPPY/JR 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 54.90, precoMG: 57.65 },
+      { codigo: "97996", sku: "10100608", descricao: "ACC SHN MINI IND PUPPY/JR 7,5K", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 274.90, precoMG: 288.64 },
+      { codigo: "98350", sku: "10100619", descricao: "ACC SHN MINI IND PUPPY/JR 2,5K", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 119.90, precoMG: 125.90 },
+      { codigo: "98016", sku: "10100704", descricao: "ACC SHN MINI IND AD 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 57.90, precoMG: 60.80 },
+      { codigo: "98018", sku: "10100708", descricao: "ACC SHN MINI IND AD 7,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 274.90, precoMG: 288.64 },
+      { codigo: "98364", sku: "10100719", descricao: "ACC SHN MINI IND AD 2,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 125.90, precoMG: 132.19 },
+      { codigo: "98222", sku: "10101004", descricao: "ACC SHN MINI AD 8+ 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 55.90, precoMG: 58.70 },
+      { codigo: "98224", sku: "10101008", descricao: "ACC SHN MINI AD 8+ 7,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 279.90, precoMG: 293.89 },
+      { codigo: "98334", sku: "10101019", descricao: "ACC SHN MINI AD 8+ 2,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 121.90, precoMG: 128.00 },
+      { codigo: "98197", sku: "10101104", descricao: "ACC SHN MINI AGG 12+ 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.90 },
+      { codigo: "98361", sku: "10101119", descricao: "ACC SHN MINI AGG 12+ 2,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 134.90, precoMG: 141.65 },
+      { codigo: "98228", sku: "10101204", descricao: "ACC SHN MINI DERMAC 1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 1.0, precoSP: 74.90, precoMG: 78.65 },
+      { codigo: "98230", sku: "10101208", descricao: "ACC SHN MINI DERMAC 7,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 7.5, precoSP: 349.90, precoMG: 367.39 },
+      { codigo: "98338", sku: "10101219", descricao: "ACC SHN MINI DERMAC 2,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 2.5, precoSP: 162.90, precoMG: 171.05 },
+      { codigo: "98433", sku: "10101504", descricao: "ACC SHN MINI IND SENIOR 1 KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.90 },
+      { codigo: "98435", sku: "10101508", descricao: "ACC SHN MINI IND SENIOR 7,5 KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 299.90, precoMG: 314.89 },
+      { codigo: "98434", sku: "10101519", descricao: "ACC SHN MINI IND SENIOR 2,5 KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 2.5, precoSP: 128.90, precoMG: 135.35 },
+      { codigo: "99041", sku: "10101804", descricao: "ACC SHN MINI STAR MOT&BDOG 1K", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 65.99, precoMG: 69.29 },
+      { codigo: "99757", sku: "10200011", descricao: "ACC SHN MEDIUM PUPPY 12KG", linha: "CANINE", familia: "MEDIUM", food: "DRY", pesoKg: 12.0, precoSP: 269.90, precoMG: 283.39 },
+      { codigo: "98327", sku: "10200019", descricao: "ACC SHN MED PUPPY/JR 2,5KG", linha: "CANINE", familia: "MEDIUM", food: "DRY", pesoKg: 2.5, precoSP: 99.90, precoMG: 104.89 },
+      { codigo: "99753", sku: "10200111", descricao: "ACC SHN MED AD 12KG", linha: "CANINE", familia: "MEDIUM", food: "DRY", pesoKg: 12.0, precoSP: 282.90, precoMG: 297.04 },
+      { codigo: "98340", sku: "10200119", descricao: "ACC SHN MED AD 2,5KG", linha: "CANINE", familia: "MEDIUM", food: "DRY", pesoKg: 2.5, precoSP: 104.90, precoMG: 110.15 },
+      { codigo: "99750", sku: "10200611", descricao: "ACC SHN MED AD 7+ 12KG", linha: "CANINE", familia: "MEDIUM", food: "DRY", pesoKg: 12.0, precoSP: 299.90, precoMG: 314.89 },
+      { codigo: "99754", sku: "10200711", descricao: "ACC SHN MED AGG 10+ 12KG", linha: "CANINE", familia: "MEDIUM", food: "DRY", pesoKg: 12.0, precoSP: 329.90, precoMG: 346.39 },
+      { codigo: "98249", sku: "10200810", descricao: "ACC SHN MED DERMAC 10,1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 10.1, precoSP: 312.90, precoMG: 328.54 },
+      { codigo: "99756", sku: "10300011", descricao: "ACC SHN MAXI PUPPY 12KG", linha: "CANINE", familia: "MAXI", food: "DRY", pesoKg: 12.0, precoSP: 370.65, precoMG: 389.18 },
+      { codigo: "10300020", sku: "10300020", descricao: "ACC SHN MAXI PUPPY 4KG", linha: "CANINE", familia: "MAXI", food: "DRY", pesoKg: 4.0, precoSP: 182.48, precoMG: 191.60 },
+      { codigo: "99749", sku: "10300111", descricao: "ACC SHN MAXI AD 12KG", linha: "CANINE", familia: "MAXI", food: "DRY", pesoKg: 12.0, precoSP: 344.60, precoMG: 361.83 },
+      { codigo: "99752", sku: "10300511", descricao: "ACC SHN MAXI AD 5+ 12KG", linha: "CANINE", familia: "MAXI", food: "DRY", pesoKg: 12.0, precoSP: 361.06, precoMG: 379.11 },
+      { codigo: "99751", sku: "10300611", descricao: "ACC SHN MAXI AGG 8+ 12KG", linha: "CANINE", familia: "MAXI", food: "DRY", pesoKg: 12.0, precoSP: 395.02, precoMG: 414.77 },
+      { codigo: "98250", sku: "10300710", descricao: "ACC SHN MAXI DERMAC 10,1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 10.1, precoSP: 413.81, precoMG: 434.50 },
+      { codigo: "99759", sku: "10400011", descricao: "ACC SHN GIANT PUPPY 12KG", linha: "CANINE", familia: "GIANT", food: "DRY", pesoKg: 12.0, precoSP: 365.46, precoMG: 383.73 },
+      { codigo: "99758", sku: "10400111", descricao: "ACC SHN GIANT JUNIOR 12KG", linha: "CANINE", familia: "GIANT", food: "DRY", pesoKg: 12.0, precoSP: 350.41, precoMG: 367.93 },
+      { codigo: "99755", sku: "10400211", descricao: "ACC SHN GIANT AD 12KG", linha: "CANINE", familia: "GIANT", food: "DRY", pesoKg: 12.0, precoSP: 326.03, precoMG: 342.33 },
+      { codigo: "99438", sku: "10500110", descricao: "ACC SBN BOXER AD 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 370.32, precoMG: 388.84 },
+      { codigo: "99429", sku: "10500310", descricao: "ACC SBN BULLDOG AD 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 370.32, precoMG: 388.84 },
+      { codigo: "97985", sku: "10500508", descricao: "ACC SBN DACHSHUND AD 7,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98365", sku: "10500519", descricao: "ACC SBN DACHSHUND AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "99431", sku: "10500610", descricao: "ACC SBN GOLDEN AD 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 370.32, precoMG: 388.84 },
+      { codigo: "99433", sku: "10500810", descricao: "ACC SBN LABRADOR AD 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 370.32, precoMG: 388.84 },
+      { codigo: "99434", sku: "10501010", descricao: "ACC SBN PASTOR ALEM AD 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 370.32, precoMG: 388.84 },
+      { codigo: "98339", sku: "10501119", descricao: "ACC SBN POODLE AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "99436", sku: "10501210", descricao: "ACC SBN ROTTWEILER AD 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 370.32, precoMG: 388.84 },
+      { codigo: "98037", sku: "10501308", descricao: "ACC SBN SCHNAUZER AD 7,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98360", sku: "10501319", descricao: "ACC SBN SCHNAUZER AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "98126", sku: "10501504", descricao: "ACC SBN SHIH TZU AD 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.90 },
+      { codigo: "98011", sku: "10501508", descricao: "ACC SBN SHIH TZU AD 7,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98333", sku: "10501519", descricao: "ACC SBN SHIH TZU AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "98124", sku: "10501704", descricao: "ACC SBN YORKSHIRE AD 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.90 },
+      { codigo: "98015", sku: "10501708", descricao: "ACC SBN YORKSHIRE AD 7,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98353", sku: "10501719", descricao: "ACC SBN YORKSHIRE AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "98144", sku: "10501904", descricao: "ACC SBN MALTES AD 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.90 },
+      { codigo: "98332", sku: "10501919", descricao: "ACC SBN MALTES AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "98137", sku: "10502004", descricao: "ACC SBN PUG AD 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.90 },
+      { codigo: "98139", sku: "10502008", descricao: "ACC SBN PUG AD 7,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98356", sku: "10502019", descricao: "ACC SBN PUG AD 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "98157", sku: "10502508", descricao: "ACC SBN BULLDOG FRANC AD 7,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98336", sku: "10502519", descricao: "ACC SBN BULLDOG FRANC AD2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "99101", sku: "10502603", descricao: "ACC BHN YORKSHIRE PUPPY 500G", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 0.5, precoSP: 29.90, precoMG: 31.40 },
+      { codigo: "98469", sku: "10502604", descricao: "ACC SBN YORKSHIRE PUPPY 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 56.90, precoMG: 59.75 },
+      { codigo: "98450", sku: "10502619", descricao: "ACC SBN YORKSHIRE PUPPY 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 124.90, precoMG: 131.15 },
+      { codigo: "98467", sku: "10502704", descricao: "ACC SBN SHIH TZU PUPPY 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 56.90, precoMG: 59.75 },
+      { codigo: "98461", sku: "10502719", descricao: "ACC SBN SHIH TZU PUPPY 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 124.90, precoMG: 131.15 },
+      { codigo: "98640", sku: "10502804", descricao: "ACC SBN BULLDOG FRANCÊ PUP 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 56.90, precoMG: 59.75 },
+      { codigo: "98589", sku: "10502819", descricao: "ACC SBN BULLDOG FRANC PUP2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 124.90, precoMG: 131.15 },
+      { codigo: "98518", sku: "10502904", descricao: "ACC SBN PUG PUPPY 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 56.90, precoMG: 59.75 },
+      { codigo: "98452", sku: "10502919", descricao: "ACC SBN PUG PUPPY 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 124.90, precoMG: 131.15 },
+      { codigo: "99176", sku: "10503007", descricao: "ACC BHN GOLDEN PUPPY 3KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 3.0, precoSP: 164.22, precoMG: 172.43 },
+      { codigo: "99432", sku: "10503010", descricao: "ACC SBN GOLDEN PUP 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 375.88, precoMG: 394.67 },
+      { codigo: "99430", sku: "10503210", descricao: "ACC SBN BULLDOG PUP 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 375.88, precoMG: 394.67 },
+      { codigo: "98639", sku: "10503319", descricao: "ACC SBN DACHSHUND PUPPY 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 124.90, precoMG: 131.15 },
+      { codigo: "99428", sku: "10503410", descricao: "ACC SBN LABRADOR PUP 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 375.88, precoMG: 394.67 },
+      { codigo: "98520", sku: "10503504", descricao: "ACC SBN MALTES PUPPY 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 56.90, precoMG: 59.75 },
+      { codigo: "98631", sku: "10503519", descricao: "ACC SBN MALTES PUPPY 2,5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 124.90, precoMG: 131.15 },
+      { codigo: "99435", sku: "10503610", descricao: "ACC SBN PASTOR ALE PUP 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 375.88, precoMG: 394.67 },
+      { codigo: "99437", sku: "10503710", descricao: "ACC SBN ROTTWEILER PUP 10,1 KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 10.1, precoSP: 375.88, precoMG: 394.67 },
+      { codigo: "98490", sku: "10503804", descricao: "ACC BHN POMERANIAN ADULT 1KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 1.0, precoSP: 59.90, precoMG: 62.89 },
+      { codigo: "98492", sku: "10503808", descricao: "ACC BHN POMERANIAN ADULT 7.5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98491", sku: "10503819", descricao: "ACC BHN POMERANIAN ADULT 2.5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 132.90, precoMG: 139.54 },
+      { codigo: "98489", sku: "10503919", descricao: "ACC BHN YORKSHIRE AD  8+ 2.5KG", linha: "CANINE", familia: "BREED", food: "DRY", pesoKg: 2.5, precoSP: 137.10, precoMG: 143.95 },
+      { codigo: "98179", sku: "11000004", descricao: "ACC SHN X-SMALL PUPPY/JR 1KG", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 1.0, precoSP: 68.85, precoMG: 72.29 },
+      { codigo: "98358", sku: "11000019", descricao: "ACC SHN X-SMALL PUPPY/JR 2,5 K", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 2.5, precoSP: 149.92, precoMG: 157.41 },
+      { codigo: "98175", sku: "11000104", descricao: "ACC SHN X-SMALL AD 1KG", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 1.0, precoSP: 62.47, precoMG: 65.59 },
+      { codigo: "98330", sku: "11000119", descricao: "ACC SHN X-SMALL AD 2,5KG", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 2.5, precoSP: 137.27, precoMG: 144.13 },
+      { codigo: "98181", sku: "11000204", descricao: "ACC SHN X-SMALL AD 8+ 1KG", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 1.0, precoSP: 65.99, precoMG: 69.29 },
+      { codigo: "98370", sku: "11000219", descricao: "ACC SHN X-SMALL AD 8+ 2,5KG", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 2.5, precoSP: 144.31, precoMG: 151.52 },
+      { codigo: "98177", sku: "11000304", descricao: "ACC SHN X-SMALL AG 12+ 1KG", linha: "CANINE", familia: "X-SMALL", food: "DRY", pesoKg: 1.0, precoSP: 72.37, precoMG: 75.99 },
+      { codigo: "98084", sku: "11300006", descricao: "ACC VDC HYPOALLERGENIC 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 178.74, precoMG: 187.68 },
+      { codigo: "98085", sku: "11300010", descricao: "ACC VDC HYPOALLERGENIC 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 588.71, precoMG: 618.14 },
+      { codigo: "98090", sku: "11300306", descricao: "ACC VDC URINARY S/O 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98091", sku: "11300310", descricao: "ACC VDC URINARY S/O 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98094", sku: "11300406", descricao: "ACC VDC CARDIAC 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98095", sku: "11300410", descricao: "ACC VDC CARDIAC 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98082", sku: "11300506", descricao: "ACC VDC RENAL 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98083", sku: "11300510", descricao: "ACC VDC RENAL 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98092", sku: "11300606", descricao: "ACC VDC HEPATIC 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 158.61, precoMG: 166.54 },
+      { codigo: "98093", sku: "11300610", descricao: "ACC VDC HEPATIC 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 565.17, precoMG: 593.43 },
+      { codigo: "98098", sku: "11301105", descricao: "ACC VDC GAST INT LOW FAT 1,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 119.67, precoMG: 125.65 },
+      { codigo: "98099", sku: "11301110", descricao: "ACC VDC GAST INT LOW FAT10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98086", sku: "11301206", descricao: "ACC VDC GAST INT 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98087", sku: "11301210", descricao: "ACC VDC GAST INT 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98154", sku: "11301305", descricao: "ACC VDC SATIETY SUP 1,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 125.17, precoMG: 131.43 },
+      { codigo: "98148", sku: "11301310", descricao: "ACC VDC SATIETY SUP 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 576.17, precoMG: 604.98 },
+      { codigo: "98209", sku: "11301406", descricao: "ACC VDC HYPOALL SMALL 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 178.41, precoMG: 187.33 },
+      { codigo: "98210", sku: "11301408", descricao: "ACC VDC HYPOALL SMALL 7,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 502.14, precoMG: 527.25 },
+      { codigo: "98212", sku: "11301606", descricao: "ACC VDC SK CARE AD SMALL 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 171.81, precoMG: 180.40 },
+      { codigo: "98213", sku: "11301608", descricao: "ACC VDC SK CARE AD SMALL 7,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 483.77, precoMG: 507.96 },
+      { codigo: "98215", sku: "11301906", descricao: "ACC VDC GAST INT MD CAL 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98216", sku: "11301910", descricao: "ACC VDC GAST INT MD CAL 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98219", sku: "11302005", descricao: "ACC VDC DIABETIC 1,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 125.17, precoMG: 131.43 },
+      { codigo: "98220", sku: "11302010", descricao: "ACC VDC DIABETIC 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 576.17, precoMG: 604.98 },
+      { codigo: "98307", sku: "11302105", descricao: "ACC VDC SATIETY SMALL D 1,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 125.17, precoMG: 131.43 },
+      { codigo: "98306", sku: "11302108", descricao: "ACC VDC SATIETY SMALL D 7,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 478.71, precoMG: 502.64 },
+      { codigo: "98372", sku: "11302206", descricao: "ACC VDC URINARY SMALL DOG2 KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98373", sku: "11302208", descricao: "ACC VDC URINARY SMALL DOG7,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 457.81, precoMG: 480.70 },
+      { codigo: "98374", sku: "11302306", descricao: "ACC VDC RENAL SPECIAL 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98375", sku: "11302308", descricao: "ACC VDC RENAL SPECIAL 7,5 KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 457.81, precoMG: 480.70 },
+      { codigo: "98690", sku: "11302506", descricao: "ACC VDC GAST INT PUPPY 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98691", sku: "11302606", descricao: "ACC VDC GAST INT H FIB 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98692", sku: "11302610", descricao: "ACC VDC GAST INT H FIB 10,1 KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 561.87, precoMG: 589.96 },
+      { codigo: "98345", sku: "11400216", descricao: "ACC VDC URINARY S/O WET 410G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.41, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "98110", sku: "11400302", descricao: "ACC VDC CARDIAC WET 410G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.41, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "99285", sku: "11400317", descricao: "ACC VDC GAST INT L F WET 420G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.42, precoSP: 44.84, precoMG: 47.08 },
+      { codigo: "98296", sku: "11400416", descricao: "ACC VDC RENAL WET 410G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.41, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "98109", sku: "11400502", descricao: "ACC VDC HEPATIC WET 420G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.42, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "98111", sku: "11401001", descricao: "ACC VDC/FEL RECOVERY WET 195G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.195, precoSP: 38.27, precoMG: 40.18 },
+      { codigo: "98104", sku: "11401202", descricao: "ACC VDC GAST INT WET 400G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.4, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "98258", sku: "11401302", descricao: "ACC VDC HYPOALL PATE 400G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.4, precoSP: 46.41, precoMG: 48.73 },
+      { codigo: "98257", sku: "11401314", descricao: "ACC VDC HYPOALL PATE 200G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.2, precoSP: 31.89, precoMG: 33.48 },
+      { codigo: "98300", sku: "11401516", descricao: "ACC VDC SATIETY SUP WET 410G", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.41, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "98343", sku: "11500109", descricao: "ACC SHN MINI PUPPY WET  85G", linha: "CANINE", familia: "MINI WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98438", sku: "11500681", descricao: "ACC SHN MEDIUM PUPPY WET 140 G", linha: "CANINE", familia: "MEDIUM WET", food: "WET", pesoKg: 0.14, precoSP: 12.90, precoMG: 12.90 },
+      { codigo: "98436", sku: "11500781", descricao: "ACC SHN MEDIUM ADULT WET 140 G", linha: "CANINE", familia: "MEDIUM WET", food: "WET", pesoKg: 0.14, precoSP: 12.90, precoMG: 12.90 },
+      { codigo: "98341", sku: "11501009", descricao: "ACC SHN MINI ADULT WET 85G", linha: "CANINE", familia: "MINI WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98342", sku: "11501109", descricao: "ACC SHN MINI AGEING WET 85G", linha: "CANINE", familia: "MINI WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98440", sku: "11600009", descricao: "ACC BHN YORKSHIRE ADULT WET 85", linha: "CANINE", familia: "BREED WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98493", sku: "11600109", descricao: "ACC BHN POMERANIAN WET 85G", linha: "CANINE", familia: "BREED WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98494", sku: "11600209", descricao: "ACC BHN SHIH TZU WET 85G", linha: "CANINE", familia: "BREED WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98462", sku: "11700109", descricao: "ACC CCN LIGHTWEIGCARE WET 85G", linha: "CANINE", familia: "CANINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98463", sku: "11700209", descricao: "ACC CCN DIGESTIVE CARE WET 85G", linha: "CANINE", familia: "CANINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98464", sku: "11700309", descricao: "ACC CCN DERMACOMFORT WET 85G", linha: "CANINE", familia: "CANINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98833", sku: "11800004", descricao: "ACC CCN MINI DIGEST CARE 1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 1.0, precoSP: 74.90, precoMG: 78.65 },
+      { codigo: "98834", sku: "11800008", descricao: "ACC CCN MINI DIGEST CARE 7,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 7.5, precoSP: 349.90, precoMG: 367.39 },
+      { codigo: "98719", sku: "11800019", descricao: "ACC CCN MINI DIGEST CARE 2,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 2.5, precoSP: 162.90, precoMG: 171.05 },
+      { codigo: "99714", sku: "11800110", descricao: "ACC CCN MED DIGES CARE 10,1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 10.1, precoSP: 312.90, precoMG: 328.55 },
+      { codigo: "98721", sku: "11800219", descricao: "ACC CCN MINI COAT CARE 2,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 2.5, precoSP: 162.90, precoMG: 171.05 },
+      { codigo: "98884", sku: "11800410", descricao: "ACC CCN MAXI JOINT CARE 10,1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 10.1, precoSP: 463.31, precoMG: 486.47 },
+      { codigo: "98852", sku: "11800519", descricao: "ACC CCN MINI DENTAL CARE 2,5KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 2.5, precoSP: 162.90, precoMG: 171.05 },
+      { codigo: "99186", sku: "11800610", descricao: "ACC CCN MAXI LIGHT 10,1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 10.1, precoSP: 413.80, precoMG: 434.50 },
+      { codigo: "99187", sku: "11800710", descricao: "ACC CCN MEDIUM LIGHT 10,1KG", linha: "CANINE", familia: "CANINE CARE", food: "DRY", pesoKg: 10.1, precoSP: 299.90, precoMG: 314.90 },
+      { codigo: "98650", sku: "11900006", descricao: "ACC VHN C HYPO MOD CALORIE 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 178.41, precoMG: 187.33 },
+      { codigo: "98651", sku: "11900010", descricao: "ACC VHN C HYPO MOD CALO 10,1KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 588.71, precoMG: 618.14 },
+      { codigo: "99441", sku: "11900120", descricao: "ACC VHN C ANALLERG CAN DRY 4KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "IMPORTADO", pesoKg: 4.0, precoSP: 495.21, precoMG: 519.97 },
+      { codigo: "99039", sku: "11900206", descricao: "ACC VDC RENAL SMALL DOG 2KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 2.0, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "99040", sku: "11900208", descricao: "ACC VDC RENAL SMALL DOG 7,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 457.81, precoMG: 480.70 },
+      { codigo: "99426", sku: "11900305", descricao: "ACC VDC GI L FAT SD 1,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 119.67, precoMG: 125.65 },
+      { codigo: "99427", sku: "11900308", descricao: "ACC VDC GI L FAT SD 7,5KG", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 7.5, precoSP: 457.81, precoMG: 480.70 },
+      { codigo: "98587", sku: "20100110", descricao: "ACC FHN KITTEN 10,1KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 10.1, precoSP: 399.00, precoMG: 418.95 },
+      { codigo: "98378", sku: "20100120", descricao: "ACC FHN KITTEN 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.39 },
+      { codigo: "98059", sku: "20100202", descricao: "ACC FHN EXIGENT 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98060", sku: "20100205", descricao: "ACC FHN EXIGENT 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98586", sku: "20100210", descricao: "ACC FHN EXIGENT 10,1KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 10.1, precoSP: 399.00, precoMG: 418.95 },
+      { codigo: "98377", sku: "20100220", descricao: "ACC FHN EXIGENT 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98025", sku: "20100302", descricao: "ACC FHN FIT 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 33.43, precoMG: 35.10 },
+      { codigo: "98026", sku: "20100305", descricao: "ACC FHN FIT 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98028", sku: "20100308", descricao: "ACC FHN FIT 7,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98383", sku: "20100320", descricao: "ACC FHN CASTRADOS 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98043", sku: "20100402", descricao: "ACC FHN IND 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98044", sku: "20100405", descricao: "ACC FHN IND 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98382", sku: "20100420", descricao: "ACC FHN SENSIBLE 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98051", sku: "20100502", descricao: "ACC FHN KITTEN 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98052", sku: "20100505", descricao: "ACC FHN KITTEN 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98054", sku: "20100702", descricao: "ACC FHN SENSIBLE 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98055", sku: "20100705", descricao: "ACC FHN SENSIBLE 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98056", sku: "20100708", descricao: "ACC FHN SENSIBLE 7,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98079", sku: "20100805", descricao: "ACC FCN HAIR & SKIN CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "98080", sku: "20100902", descricao: "ACC FCN HAIRBALL CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "98081", sku: "20100905", descricao: "ACC FCN HAIRBALL CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "98077", sku: "20101005", descricao: "ACC FCN LIGHT 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "98078", sku: "20101008", descricao: "ACC FCN LIGHT 7,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 7.5, precoSP: 359.00, precoMG: 376.95 },
+      { codigo: "98062", sku: "20101102", descricao: "ACC FHN CASTRADOS 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98063", sku: "20101105", descricao: "ACC FHN CASTRADOS 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98599", sku: "20101110", descricao: "ACC FHN STERILI 10,1KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 10.1, precoSP: 399.00, precoMG: 418.95 },
+      { codigo: "98183", sku: "20101202", descricao: "ACC FHN KIT STERILI 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98184", sku: "20101205", descricao: "ACC FHN KIT STERILI 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98588", sku: "20101220", descricao: "ACC FHN KITTEN STERILISED 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.39 },
+      { codigo: "98170", sku: "20101402", descricao: "ACC FHN CASTRADOS 7+ 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 36.95, precoMG: 38.80 },
+      { codigo: "98171", sku: "20101405", descricao: "ACC FHN CASTRADOS 7+ 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 119.90, precoMG: 125.89 },
+      { codigo: "98601", sku: "20101420", descricao: "ACC FHN CASTRADOS 7+ 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 219.90, precoMG: 230.90 },
+      { codigo: "98168", sku: "20101502", descricao: "ACC FHN STERILI 12+ 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 38.48, precoMG: 40.40 },
+      { codigo: "98169", sku: "20101505", descricao: "ACC FHN STERILI 12+ 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 129.90, precoMG: 136.40 },
+      { codigo: "99442", sku: "20101520", descricao: "ACC FHN STERILI 12+ 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 219.90, precoMG: 230.88 },
+      { codigo: "98187", sku: "20101605", descricao: "ACC FHN IND 7+ 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 119.90, precoMG: 125.89 },
+      { codigo: "98189", sku: "20101702", descricao: "ACC FHN MOTHER BABY 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98190", sku: "20101705", descricao: "ACC FHN MOTHER BABY 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "99343", sku: "20101720", descricao: "ACC FHN MOTHER BABY 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.39 },
+      { codigo: "98068", sku: "20200102", descricao: "ACC FBN PERSIAN 400G", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "98069", sku: "20200105", descricao: "ACC FBN PERSIAN 1,5KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 1.5, precoSP: 145.74, precoMG: 153.03 },
+      { codigo: "98071", sku: "20200108", descricao: "ACC FBN PERSIAN 7,5KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 7.5, precoSP: 359.00, precoMG: 376.95 },
+      { codigo: "98381", sku: "20200120", descricao: "ACC FBN MAINE COON 4KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 4.0, precoSP: 239.88, precoMG: 251.87 },
+      { codigo: "98067", sku: "20200305", descricao: "ACC FBN KIT PERSIAN 1,5KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 1.5, precoSP: 136.90, precoMG: 143.75 },
+      { codigo: "98162", sku: "20400005", descricao: "ACC VDF HYPOALLERGENIC 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 178.63, precoMG: 187.56 },
+      { codigo: "99340", sku: "20400020", descricao: "ACC VDF HYPOALLERGENIC 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 409.41, precoMG: 429.88 },
+      { codigo: "98166", sku: "20400405", descricao: "ACC VDF URINARY S/O 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98694", sku: "20400410", descricao: "ACC VDF URINARY S/O 10,1KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 568.69, precoMG: 597.12 },
+      { codigo: "98695", sku: "20400420", descricao: "ACC VDF URINARY S/O 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 355.07, precoMG: 372.82 },
+      { codigo: "98164", sku: "20400505", descricao: "ACC VDF RENAL 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98723", sku: "20400510", descricao: "ACC VDF RENAL 10,1KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 10.1, precoSP: 568.69, precoMG: 597.12 },
+      { codigo: "99443", sku: "20400520", descricao: "ACC VDF RENAL 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 355.07, precoMG: 372.82 },
+      { codigo: "98102", sku: "20400605", descricao: "ACC VDF DIABETIC 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 162.46, precoMG: 170.58 },
+      { codigo: "98163", sku: "20400705", descricao: "ACC VDF GAST INT 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "98194", sku: "20400805", descricao: "ACC VDF RENAL SPECIAL 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 155.31, precoMG: 163.07 },
+      { codigo: "99344", sku: "20400820", descricao: "ACC VDF RENAL SPECIAL 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 355.07, precoMG: 372.82 },
+      { codigo: "98308", sku: "20401105", descricao: "ACC VDF SATIETY 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 162.46, precoMG: 170.58 },
+      { codigo: "99342", sku: "20401120", descricao: "ACC VDF SATIETY 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 373.44, precoMG: 392.11 },
+      { codigo: "99341", sku: "20401220", descricao: "ACC VDF GAST INT 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 355.07, precoMG: 372.82 },
+      { codigo: "98886", sku: "20401405", descricao: "ACC VDF GI FIBRE RESPON 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 158.83, precoMG: 166.77 },
+      { codigo: "98887", sku: "20401505", descricao: "ACC VDF HEPATIC FELINE 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 158.83, precoMG: 166.77 },
+      { codigo: "98456", sku: "20600209", descricao: "ACC VDF URINARY S/O WET 85G", linha: "VETERINARY", familia: "VET DIET FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 17.81, precoMG: 18.70 },
+      { codigo: "98295", sku: "20600300", descricao: "ACC VDF RENAL S/O WET 85G", linha: "VETERINARY", familia: "VET DIET FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 17.81, precoMG: 18.70 },
+      { codigo: "98441", sku: "20600609", descricao: "ACC VDF SATIETY FELINE WET 85G", linha: "VETERINARY", familia: "VET DIET FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 17.81, precoMG: 18.70 },
+      { codigo: "98472", sku: "20600709", descricao: "ACC VDF GASTROINTEST SO WET85G", linha: "VETERINARY", familia: "VET DIET FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 17.81, precoMG: 18.70 },
+      { codigo: "98321", sku: "20900504", descricao: "ACC CAT PREM FILHOTE 1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 1.0, precoSP: 62.79, precoMG: 65.93 },
+      { codigo: "98322", sku: "20900510", descricao: "ACC CAT PREM FILHOTE 10,1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 10.1, precoSP: 329.14, precoMG: 345.60 },
+      { codigo: "98323", sku: "20900604", descricao: "ACC CAT PREM AD BELEZA PL 1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 1.0, precoSP: 58.19, precoMG: 61.10 },
+      { codigo: "98324", sku: "20900610", descricao: "ACC CAT PREM AD BELEZA PL10,1", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 10.1, precoSP: 310.98, precoMG: 326.53 },
+      { codigo: "98317", sku: "20900704", descricao: "ACC CAT PREM AD CASTR 1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 1.0, precoSP: 58.19, precoMG: 61.10 },
+      { codigo: "98318", sku: "20900710", descricao: "ACC CAT PREM AD CASTR 10,1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 10.1, precoSP: 310.98, precoMG: 326.53 },
+      { codigo: "98319", sku: "20900804", descricao: "ACC CAT PREM AD VITAL 1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 1.0, precoSP: 58.19, precoMG: 61.10 },
+      { codigo: "98320", sku: "20900810", descricao: "ACC CAT PREM AD VITAL 10,1KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 10.1, precoSP: 310.98, precoMG: 326.53 },
+      { codigo: "98119", sku: "21000000", descricao: "ACC FHN KITTEN WET85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98117", sku: "21000300", descricao: "ACC FHN INSTINCTIVE WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98260", sku: "21000301", descricao: "ACC FHN INSTINCTIVE 7+ WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98246", sku: "21000402", descricao: "ACC FHN M BABY CAT WET 195G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.195, precoSP: 22.90, precoMG: 22.90 },
+      { codigo: "98245", sku: "21000500", descricao: "ACC FHN STERILIS SALSA WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98303", sku: "21000700", descricao: "ACC FHN HAIRBALL CARE WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98856", sku: "21000809", descricao: "ACC FHN STERILISE PATE WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98857", sku: "21000909", descricao: "ACC FHN STERILIS GELAT WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98376", sku: "21100002", descricao: "ACC FCN DIGESTIVE CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "98309", sku: "21100005", descricao: "ACC FCN DIGESTIVE CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "99250", sku: "21100007", descricao: "ACC FCN DIGESTIVE CARE 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "99251", sku: "21100807", descricao: "ACC FCN HAIR&SKIN 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "99252", sku: "21100907", descricao: "ACC FCN HAIRBALL 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "99253", sku: "21101007", descricao: "ACC FCN LIGHT 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "98835", sku: "21101102", descricao: "ACC FCN APPETITE CONTROL 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "98836", sku: "21101105", descricao: "ACC FCN APPETITE CONTROL 1.5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "99254", sku: "21101107", descricao: "ACC FCN APPETITE CONTROL 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "99255", sku: "21101202", descricao: "ACC FCN DENTAL CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "99256", sku: "21101205", descricao: "ACC FCN DENTAL CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "99713", sku: "21200019", descricao: "ACC VDF ANALLER FEL DRY 2,5 KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "IMPORTADO", pesoKg: 2.5, precoSP: 373.11, precoMG: 391.76 },
+      { codigo: "99419", sku: "21200302", descricao: "ACC VDF RENAL 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 44.70, precoMG: 46.93 },
+      { codigo: "99420", sku: "21200402", descricao: "ACC VDF RENAL SPECIAL 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 44.70, precoMG: 46.93 },
+      { codigo: "99421", sku: "21200502", descricao: "ACC VDF URINARY S/O 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 44.70, precoMG: 46.93 },
+      { codigo: "99422", sku: "21200602", descricao: "ACC VDF HYPOALLERGENIC 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 46.93, precoMG: 49.28 },
+      { codigo: "99423", sku: "21200702", descricao: "ACC VDF GAST INT 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 44.70, precoMG: 46.93 },
+      { codigo: "99424", sku: "21200802", descricao: "ACC VDF SATIETY 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 46.04, precoMG: 48.34 },
+      { codigo: "99425", sku: "21200905", descricao: "ACC VDF GI HYDROL PROT 1,5KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 1.5, precoSP: 178.63, precoMG: 187.56 },
+      { codigo: "98854", sku: "21300009", descricao: "ACC FCN APPETI CONTROL WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98673", sku: "21300109", descricao: "ACC FCN LIGHT WEIGHT WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "99273", sku: "21300809", descricao: "ACC FCN DIGESTIV GRAVY WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "99274", sku: "21300909", descricao: "ACC FCN HAIR&SKI GRAVY WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "99504", sku: "21400009", descricao: "ACC VDF RENAL FEL WET FISH 85G", linha: "VETERINARY", familia: "VET DIET FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 17.81, precoMG: 18.70 },
+      { codigo: "99795", sku: "R603417", descricao: "ACC CAT PREMIUM FILHOTE 7.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 7.5, precoSP: 244.41, precoMG: 256.63 },
+      { codigo: "99788", sku: "R603419", descricao: "ACC CAT PREM AD BELEZA PL2.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 2.5, precoSP: 134.28, precoMG: 141.00 },
+      { codigo: "99789", sku: "R603450", descricao: "ACC CAT PREM AD BELEZA PL7.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 7.5, precoSP: 230.92, precoMG: 242.47 },
+      { codigo: "99792", sku: "R603462", descricao: "ACC CAT PREMIUM CASTRADO 2.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 2.5, precoSP: 134.28, precoMG: 141.00 },
+      { codigo: "99793", sku: "R603531", descricao: "ACC CAT PREMIUM CASTRADO 7.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 7.5, precoSP: 230.92, precoMG: 242.47 },
+      { codigo: "99790", sku: "R603539", descricao: "ACC CAT PREM VITALIDADE 2.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 2.5, precoSP: 134.28, precoMG: 141.00 },
+      { codigo: "99791", sku: "R603540", descricao: "ACC CAT PREM VITALIDADE 7.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 7.5, precoSP: 230.92, precoMG: 242.47 },
+      { codigo: "99794", sku: "R604108", descricao: "ACC CAT PREMIUM FILHOTE 2.5KG", linha: "PREMIUM CAT", familia: "PREMIUM CAT", food: "DRY", pesoKg: 2.5, precoSP: 144.90, precoMG: 152.15 },
+      { codigo: "100052", sku: "R601188", descricao: "ACC FHN AGEING 11+ CIG WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "100089", sku: "R605135", descricao: "ACC VDC DIABETIC GLYCO WET 410", linha: "VETERINARY", familia: "VET DIET CANINE WET", food: "WET", pesoKg: 0.41, precoSP: 43.77, precoMG: 45.96 },
+      { codigo: "100090", sku: "R618735", descricao: "ACC VDC GAST INT PUPPY 400G", linha: "VETERINARY", familia: "VET DIET CANINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 36.21, precoMG: 38.02 },
+      { codigo: "100091", sku: "R618799", descricao: "ACC VDF GI FIBRE RESPON 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 355.07, precoMG: 372.82 },
+      { codigo: "100092", sku: "R618831", descricao: "ACC VDF GI FIBRE RESPON 400G", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 0.4, precoSP: 44.70, precoMG: 46.93 },
+      { codigo: "100093", sku: "R618833", descricao: "ACC VDF GI HYDROL PROT 4KG", linha: "VETERINARY", familia: "VET DIET FELINE DRY", food: "DRY", pesoKg: 4.0, precoSP: 409.41, precoMG: 429.88 }
+    ];
+
+    let estadoAtual = "MG";
+
+    const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const fmtPeso = (kg) => kg < 1 ? `${Math.round(kg * 1000)}G` : `${String(kg).replace(".", ",")}KG`;
+
+    const grid = document.getElementById("grid");
+    const busca = document.getElementById("busca");
+    const linhaSelect = document.getElementById("linha");
+    const familiaSelect = document.getElementById("familia");
+    const pesoSelect = document.getElementById("peso");
+    const ordenacao = document.getElementById("ordenacao");
+    const contador = document.getElementById("contador");
+    const btnSP = document.getElementById("btn-sp");
+    const btnMG = document.getElementById("btn-mg");
+    const ufIndicador = document.getElementById("uf-indicador");
+
+    function obterPreco(p) {
+      return estadoAtual === "MG" ? p.precoMG : p.precoSP;
+    }
+
+    function popularFiltros() {
+      const linhas = [...new Set(produtos.map(p => p.linha))].sort();
+      linhas.forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l;
+        opt.textContent = l;
+        linhaSelect.appendChild(opt);
+      });
+
+      const familias = [...new Set(produtos.map(p => p.familia))].sort();
+      familias.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f;
+        opt.textContent = f;
+        familiaSelect.appendChild(opt);
+      });
+
+      const pesos = [...new Set(produtos.map(p => p.pesoKg))].sort((a, b) => a - b);
+      pesos.forEach(kg => {
+        const opt = document.createElement("option");
+        opt.value = String(kg);
+        opt.textContent = fmtPeso(kg);
+        pesoSelect.appendChild(opt);
+      });
+    }
+
+    function definirEstado(uf) {
+      estadoAtual = uf;
+      if (uf === "SP") {
+        document.body.classList.remove("uf-mg");
+        document.body.classList.add("uf-sp");
+        btnSP.classList.add("ativo-sp");
+        btnMG.classList.remove("ativo-mg");
+        ufIndicador.textContent = "TABELA SP";
+      } else {
+        document.body.classList.remove("uf-sp");
+        document.body.classList.add("uf-mg");
+        btnMG.classList.add("ativo-mg");
+        btnSP.classList.remove("ativo-sp");
+        ufIndicador.textContent = "TABELA MG";
+      }
+      render();
+    }
+
+    function render() {
+      const termo = busca.value.trim().toLowerCase();
+      const linhaSel = linhaSelect.value;
+      const familiaSel = familiaSelect.value;
+      const pesoSel = pesoSelect.value;
+      const ordSel = ordenacao.value;
+
+      let lista = produtos.filter((p) => {
+        const matchTexto =
+          p.descricao.toLowerCase().includes(termo) ||
+          p.sku.toLowerCase().includes(termo) ||
+          p.codigo.toLowerCase().includes(termo);
+        const matchLinha = linhaSel === "TODAS" || p.linha === linhaSel;
+        const matchFamilia = familiaSel === "TODAS" || p.familia === familiaSel;
+        const matchPeso = pesoSel === "TODOS" || String(p.pesoKg) === pesoSel;
+        return matchTexto && matchLinha && matchFamilia && matchPeso;
+      });
+
+      if (ordSel === "menor_preco") {
+        lista.sort((a, b) => obterPreco(a) - obterPreco(b));
+      }
+      if (ordSel === "maior_preco") {
+        lista.sort((a, b) => obterPreco(b) - obterPreco(a));
+      }
+
+      contador.textContent = `${lista.length} produto(s) • Preço Sugestão ${estadoAtual}`;
+
+      grid.innerHTML = lista.map((p) => {
+        const preco = obterPreco(p);
+
+        return `
+          <div class="card">
+            <div class="img-box">
+              <img
+                src="${p.codigo}.png"
+                alt="${p.descricao}"
+                onerror="
+                  if (!this.dataset.tentouJpg) {
+                    this.dataset.tentouJpg = '1';
+                    this.src = '${p.codigo}.jpg';
+                  } else {
+                    this.style.display = 'none';
+                  }
+                "
+              />
+            </div>
+            <div class="corpo">
+              <div class="meta">Cód: ${p.codigo} • SKU: ${p.sku} • ${p.linha}</div>
+              <div class="nome">${p.descricao}</div>
+              <div class="preco-label">Preço Sugestão (${estadoAtual})</div>
+              <div class="preco-sugestao">${fmtBRL(preco)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    btnSP.addEventListener("click", () => definirEstado("SP"));
+    btnMG.addEventListener("click", () => definirEstado("MG"));
+    busca.addEventListener("input", render);
+    linhaSelect.addEventListener("change", render);
+    familiaSelect.addEventListener("change", render);
+    pesoSelect.addEventListener("change", render);
+    ordenacao.addEventListener("change", render);
+    popularFiltros();
+    render();
+  </script>
+</body>
+</html>
