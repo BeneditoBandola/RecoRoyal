@@ -40,6 +40,105 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
+    body.bloqueado {
+      overflow: hidden;
+    }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .auth-overlay.oculto {
+      display: none;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-top: 5px solid #dc2626;
+      border-radius: 14px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      text-align: center;
+    }
+
+    .auth-logo {
+      height: 58px;
+      width: auto;
+      max-width: 160px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .auth-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .auth-box p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    .auth-input:focus {
+      outline: 2px solid #dc2626;
+      border-color: #dc2626;
+      background: #ffffff;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .auth-btn:hover {
+      background: #b91c1c;
+    }
+
+    .auth-erro {
+      min-height: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+
     .container {
       max-width: 1240px;
       margin: 0 auto;
@@ -133,6 +232,13 @@
       font-weight: 600;
     }
 
+    .barra-uf-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .botoes-uf {
       display: inline-flex;
       background: #f1f5f9;
@@ -168,6 +274,23 @@
       background: #dc2626;
       color: #ffffff;
       box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+    }
+
+    .btn-bloquear {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-bloquear:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .controles {
@@ -230,17 +353,20 @@
     .img-box {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
+      width: 100%;
       height: 180px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
+      overflow: hidden;
     }
 
     .img-box img {
-      max-width: 100%;
-      max-height: 100%;
+      width: 150px;
+      height: 150px;
       object-fit: contain;
+      display: block;
     }
 
     .corpo {
@@ -276,7 +402,32 @@
     }
   </style>
 </head>
-<body class="uf-mg">
+<body class="uf-mg bloqueado">
+  <div id="auth-overlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-titulo">
+    <div class="auth-box">
+      <img
+        src="MINASSAL_LOGOS-03.jpg"
+        alt="Minassal Distribuidora"
+        class="auth-logo"
+        onerror="this.style.display='none';"
+      />
+      <h2 id="auth-titulo">Acesso Restrito</h2>
+      <p>Digite a senha para consultar a tabela de Preço Sugestão.</p>
+      <form id="auth-form" class="auth-form">
+        <input
+          id="auth-senha"
+          type="password"
+          class="auth-input"
+          placeholder="Digite a senha..."
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" class="auth-btn">Entrar</button>
+        <div id="auth-erro" class="auth-erro" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
   <div class="container">
     <header>
       <div class="header-info">
@@ -305,9 +456,12 @@
 
     <div class="barra-uf">
       <span class="barra-uf-texto">Estado para consulta:</span>
-      <div class="botoes-uf" role="group" aria-label="Selecionar estado">
-        <button id="btn-sp" type="button" class="btn-uf">São Paulo (SP)</button>
-        <button id="btn-mg" type="button" class="btn-uf ativo-mg">Minas Gerais (MG)</button>
+      <div class="barra-uf-acoes">
+        <div class="botoes-uf" role="group" aria-label="Selecionar estado">
+          <button id="btn-sp" type="button" class="btn-uf">São Paulo (SP)</button>
+          <button id="btn-mg" type="button" class="btn-uf ativo-mg">Minas Gerais (MG)</button>
+        </div>
+        <button id="btn-bloquear" type="button" class="btn-bloquear">Bloquear acesso</button>
       </div>
     </div>
 
@@ -335,6 +489,50 @@
   </div>
 
   <script>
+    const SENHA_ACESSO = "2026";
+    const CHAVE_SESSAO = "minassal_preco_sugestao_auth_v1";
+
+    const authOverlay = document.getElementById("auth-overlay");
+    const authForm = document.getElementById("auth-form");
+    const authSenha = document.getElementById("auth-senha");
+    const authErro = document.getElementById("auth-erro");
+    const btnBloquear = document.getElementById("btn-bloquear");
+
+    function liberarAcesso() {
+      authOverlay.classList.add("oculto");
+      document.body.classList.remove("bloqueado");
+      authErro.textContent = "";
+      authSenha.value = "";
+    }
+
+    function bloquearAcesso() {
+      sessionStorage.removeItem(CHAVE_SESSAO);
+      document.body.classList.add("bloqueado");
+      authOverlay.classList.remove("oculto");
+      authErro.textContent = "";
+      authSenha.value = "";
+      setTimeout(() => authSenha.focus(), 50);
+    }
+
+    if (sessionStorage.getItem(CHAVE_SESSAO) === "1") {
+      liberarAcesso();
+    } else {
+      setTimeout(() => authSenha.focus(), 50);
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (authSenha.value === SENHA_ACESSO) {
+        sessionStorage.setItem(CHAVE_SESSAO, "1");
+        liberarAcesso();
+      } else {
+        authErro.textContent = "Senha incorreta. Tente novamente.";
+        authSenha.select();
+      }
+    });
+
+    btnBloquear.addEventListener("click", bloquearAcesso);
+
     const produtos = [
       { codigo: "98022", sku: "10100004", descricao: "ACC SHN MINI PUPPY/JR 1KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 1.0, precoSP: 49.90, precoMG: 52.40 },
       { codigo: "98024", sku: "10100008", descricao: "ACC SHN MINI PUPPY/JR 7,5KG", linha: "CANINE", familia: "MINI", food: "DRY", pesoKg: 7.5, precoSP: 249.90, precoMG: 262.39 },
@@ -659,7 +857,6 @@
       let familiaSel = familiaSelect.value;
       let pesoSel = pesoSelect.value;
 
-      // 1) Opções válidas para Linha (considerando texto, família e peso atuais)
       const baseLinha = produtos.filter(p =>
         correspondeTexto(p, termo) &&
         (familiaSel === "TODAS" || p.familia === familiaSel) &&
@@ -671,7 +868,6 @@
         linhaSel = "TODAS";
       }
 
-      // 2) Opções válidas para Família (considerando texto, linha e peso atuais)
       const baseFamilia = produtos.filter(p =>
         correspondeTexto(p, termo) &&
         (linhaSel === "TODAS" || p.linha === linhaSel) &&
@@ -683,7 +879,6 @@
         familiaSel = "TODAS";
       }
 
-      // 3) Opções válidas para Peso (considerando texto, linha e família atuais)
       const basePeso = produtos.filter(p =>
         correspondeTexto(p, termo) &&
         (linhaSel === "TODAS" || p.linha === linhaSel) &&
@@ -698,7 +893,6 @@
         pesoSel = "TODOS";
       }
 
-      // Reconstrói select de Linha apenas com o que existe na combinação
       linhaSelect.innerHTML = `<option value="TODAS">Todas as linhas (${contagemLinha.size})</option>`;
       [...contagemLinha.keys()].sort().forEach(l => {
         const opt = document.createElement("option");
@@ -708,7 +902,6 @@
       });
       linhaSelect.value = linhaSel;
 
-      // Reconstrói select de Família apenas com o que existe na combinação
       familiaSelect.innerHTML = `<option value="TODAS">Todas as famílias (${contagemFamilia.size})</option>`;
       [...contagemFamilia.keys()].sort().forEach(f => {
         const opt = document.createElement("option");
@@ -718,7 +911,6 @@
       });
       familiaSelect.value = familiaSel;
 
-      // Reconstrói select de Peso apenas com as gramaturas disponíveis
       pesoSelect.innerHTML = `<option value="TODOS">Todos os pesos (${contagemPeso.size})</option>`;
       [...contagemPeso.keys()].sort((a, b) => Number(a) - Number(b)).forEach(k => {
         const opt = document.createElement("option");
