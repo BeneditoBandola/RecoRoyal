@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Preço Sugestão — MG / SP</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #dc2626;
+      --price-color: #0f172a;
+      --border: #e2e8f0;
+      --uf-badge-bg: #fee2e2;
+      --uf-badge-text: #991b1b;
+    }
+
+    body.uf-sp {
+      --bg: #fff7f5;
+      --card: #ffffff;
+      --text: #1e1b1b;
+      --muted: #6b5e5e;
+      --accent: #991b1b;
+      --price-color: #1e1b1b;
+      --border: #fecdd3;
+      --uf-badge-bg: #ffe4e6;
+      --uf-badge-text: #881337;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.bloqueado {
+      overflow: hidden;
+    }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .auth-overlay.oculto {
+      display: none;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-top: 5px solid #dc2626;
+      border-radius: 14px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      text-align: center;
+    }
+
+    .auth-logo {
+      height: 58px;
+      width: auto;
+      max-width: 160px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .auth-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .auth-box p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    .auth-input:focus {
+      outline: 2px solid #dc2626;
+      border-color: #dc2626;
+      background: #ffffff;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .auth-btn:hover {
+      background: #b91c1c;
+    }
+
+    .auth-erro {
+      min-height: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: border-color 0.25s ease;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .logo-minassal {
+      height: 68px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .titulo-linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .uf-indicador {
+      background: var(--uf-badge-bg);
+      color: var(--uf-badge-text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .banner-img {
+      height: 118px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .barra-uf {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .barra-uf-texto {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .barra-uf-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .botoes-uf {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-uf {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-uf:hover {
+      color: #0f172a;
+    }
+
+    .btn-uf.ativo-sp {
+      background: #991b1b;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(153, 27, 27, 0.35);
+    }
+
+    .btn-uf.ativo-mg {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+    }
+
+    .btn-bloquear {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-bloquear:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input, select, .btn-limpar {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .btn-limpar {
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .btn-limpar:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .contador {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.25s ease;
+    }
+
+    .img-box {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .img-box img {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .corpo {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nome {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .preco-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .preco-sugestao {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--price-color);
+    }
+  </style>
+</head>
+<body class="uf-mg bloqueado">
+  <div id="auth-overlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-titulo">
+    <div class="auth-box">
+      <img
+        src="MINASSAL_LOGOS-03.jpg"
+        alt="Minassal Distribuidora"
+        class="auth-logo"
+        onerror="this.style.display='none';"
+      />
+      <h2 id="auth-titulo">Acesso Restrito</h2>
+      <p>Digite a senha para consultar a tabela de Preço Sugestão.</p>
+      <form id="auth-form" class="auth-form">
+        <input
+          id="auth-senha"
+          type="password"
+          class="auth-input"
+          placeholder="Digite a senha..."
+          autocomplete="current-password"
+          required
+        />
+        <button type="submit" class="auth-btn">Entrar</button>
+        <div id="auth-erro" class="auth-erro" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="header-info">
+        <img
+          src="MINASSAL_LOGOS-03.jpg"
+          alt="Minassal Distribuidora"
+          class="logo-minassal"
+          onerror="this.style.display='none';"
+        />
+        <div>
+          <div class="titulo-linha">
+            <h1>Preço Sugestão — Linha Gato</h1>
+            <span id="uf-indicador" class="uf-indicador">TABELA MG</span>
+          </div>
+          <p>Consulta de preços sugestão por estado (MG / SP)</p>
+        </div>
+      </div>
+
+      <img
+        src="royal.png"
+        alt="Royal Canin"
+        class="banner-img"
+        onerror="this.style.display='none';"
+      />
+    </header>
+
+    <div class="barra-uf">
+      <span class="barra-uf-texto">Estado para consulta:</span>
+      <div class="barra-uf-acoes">
+        <div class="botoes-uf" role="group" aria-label="Selecionar estado">
+          <button id="btn-sp" type="button" class="btn-uf">São Paulo (SP)</button>
+          <button id="btn-mg" type="button" class="btn-uf ativo-mg">Minas Gerais (MG)</button>
+        </div>
+        <button id="btn-bloquear" type="button" class="btn-bloquear">Bloquear acesso</button>
+      </div>
+    </div>
+
+    <div class="controles">
+      <input id="busca" type="text" placeholder="Buscar por código Minassal, EAN ou descrição..." />
+      <select id="linha">
+        <option value="TODAS">Todas as linhas</option>
+      </select>
+      <select id="familia">
+        <option value="TODAS">Todas as famílias</option>
+      </select>
+      <select id="peso">
+        <option value="TODOS">Todos os pesos</option>
+      </select>
+      <select id="ordenacao">
+        <option value="padrao">Ordem da tabela</option>
+        <option value="menor_preco">Menor preço sugestão (R$)</option>
+        <option value="maior_preco">Maior preço sugestão (R$)</option>
+      </select>
+      <button id="btn-limpar" type="button" class="btn-limpar">Limpar filtros</button>
+    </div>
+
+    <div id="contador" class="contador"></div>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const SENHA_ACESSO = "2026";
+    const CHAVE_SESSAO = "minassal_preco_sugestao_auth_v1";
+
+    const authOverlay = document.getElementById("auth-overlay");
+    const authForm = document.getElementById("auth-form");
+    const authSenha = document.getElementById("auth-senha");
+    const authErro = document.getElementById("auth-erro");
+    const btnBloquear = document.getElementById("btn-bloquear");
+
+    function liberarAcesso() {
+      authOverlay.classList.add("oculto");
+      document.body.classList.remove("bloqueado");
+      authErro.textContent = "";
+      authSenha.value = "";
+    }
+
+    function bloquearAcesso() {
+      sessionStorage.removeItem(CHAVE_SESSAO);
+      document.body.classList.add("bloqueado");
+      authOverlay.classList.remove("oculto");
+      authErro.textContent = "";
+      authSenha.value = "";
+      setTimeout(() => authSenha.focus(), 50);
+    }
+
+    if (sessionStorage.getItem(CHAVE_SESSAO) === "1") {
+      liberarAcesso();
+    } else {
+      setTimeout(() => authSenha.focus(), 50);
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (authSenha.value === SENHA_ACESSO) {
+        sessionStorage.setItem(CHAVE_SESSAO, "1");
+        liberarAcesso();
+      } else {
+        authErro.textContent = "Senha incorreta. Tente novamente.";
+        authSenha.select();
+      }
+    });
+
+    btnBloquear.addEventListener("click", bloquearAcesso);
+
+    const produtos = [
+      { codigo: "98067", sku: "7896181213253", descricao: "ACC FBN KIT PERSIAN 1,5KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 1.5, precoSP: 136.90, precoMG: 143.75 },
+      { codigo: "98066", sku: "7896181213246", descricao: "ACC FBN KIT PERSIAN 400G", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 0.4, precoSP: 45.09, precoMG: 47.34 },
+      { codigo: "98381", sku: "7896181299035", descricao: "ACC FBN MAINE COON 4KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 4.0, precoSP: 239.88, precoMG: 251.87 },
+      { codigo: "98069", sku: "7896181213284", descricao: "ACC FBN PERSIAN 1,5KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 1.5, precoSP: 145.74, precoMG: 153.03 },
+      { codigo: "98068", sku: "7896181213277", descricao: "ACC FBN PERSIAN 400G", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 0.4, precoSP: 42.01, precoMG: 44.11 },
+      { codigo: "98071", sku: "7896181213307", descricao: "ACC FBN PERSIAN 7,5KG", linha: "FELINE", familia: "FELINE BREED", food: "DRY", pesoKg: 7.5, precoSP: 359.00, precoMG: 376.95 },
+      { codigo: "98836", sku: "7908248301381", descricao: "ACC FCN APPETITE CONTROL 1.5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "99254", sku: "7908248301886", descricao: "ACC FCN APPETITE CONTROL 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "98835", sku: "7908248301374", descricao: "ACC FCN APPETITE CONTROL 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "99256", sku: "7908248301299", descricao: "ACC FCN DENTAL CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "99255", sku: "7908248301305", descricao: "ACC FCN DENTAL CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "98309", sku: "7896181218388", descricao: "ACC FCN DIGESTIVE CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "99250", sku: "7908248301909", descricao: "ACC FCN DIGESTIVE CARE 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "98376", sku: "7896181298960", descricao: "ACC FCN DIGESTIVE CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "99251", sku: "7908248301862", descricao: "ACC FCN HAIR&SKIN 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "99252", sku: "7908248301879", descricao: "ACC FCN HAIRBALL 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "99253", sku: "7908248301893", descricao: "ACC FCN LIGHT 3KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 3.0, precoSP: 199.90, precoMG: 209.88 },
+      { codigo: "98079", sku: "7896181213406", descricao: "ACC FHN HAIR & SKIN CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "98379", sku: "7896181299004", descricao: "ACC FHN HAIR & SKIN CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: null, precoMG: 47.81 },
+      { codigo: "98081", sku: "7896181213420", descricao: "ACC FHN HAIRBALL CARE 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "98080", sku: "7896181213413", descricao: "ACC FHN HAIRBALL CARE 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: 41.88, precoMG: 43.97 },
+      { codigo: "98077", sku: "7896181213376", descricao: "ACC FHN LIGHT 1,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 1.5, precoSP: 143.88, precoMG: 151.07 },
+      { codigo: "98076", sku: "7896181213369", descricao: "ACC FHN LIGHT 400G", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 0.4, precoSP: null, precoMG: 47.81 },
+      { codigo: "98078", sku: "7896181213383", descricao: "ACC FHN LIGHT 7,5KG", linha: "FELINE", familia: "FELINE CARE", food: "DRY", pesoKg: 7.5, precoSP: 359.00, precoMG: 376.95 },
+      { codigo: "98854", sku: "7908248301091", descricao: "ACC FCN APPETI CONTROL WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 11.63 },
+      { codigo: "99273", sku: "7908248301978", descricao: "ACC FCN DIGESTIVE CARE CHUNKS IN GRAVY WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 11.75 },
+      { codigo: "99268", sku: "7908248301923", descricao: "ACC FCN DIGESTIVE CARE LOAF WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: null, precoMG: 11.75 },
+      { codigo: "98673", sku: "7908248301282", descricao: "ACC FCN LIGHT WEIGHT WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 11.63 },
+      { codigo: "98303", sku: "7896181218104", descricao: "ACC FHN HAIRBALL CARE WET 85G", linha: "FELINE", familia: "FELINE CARE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 11.63 },
+      { codigo: "98063", sku: "7896181213215", descricao: "ACC FHN CASTRADOS 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98062", sku: "7896181213208", descricao: "ACC FHN CASTRADOS 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98383", sku: "7896181299059", descricao: "ACC FHN CASTRADOS 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98171", sku: "7896181215554", descricao: "ACC FHN CASTRADOS 7+ 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 119.90, precoMG: 125.90 },
+      { codigo: "98170", sku: "7896181215547", descricao: "ACC FHN CASTRADOS 7+ 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 36.95, precoMG: 38.80 },
+      { codigo: "98601", sku: "7908248301114", descricao: "ACC FHN CASTRADOS 7+ 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 219.90, precoMG: 230.90 },
+      { codigo: "98060", sku: "7896181213154", descricao: "ACC FHN EXIGENT 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98586", sku: "7908248300926", descricao: "ACC FHN EXIGENT 10,1KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 10.1, precoSP: 399.00, precoMG: 418.95 },
+      { codigo: "98059", sku: "7896181213147", descricao: "ACC FHN EXIGENT 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98377", sku: "7896181298977", descricao: "ACC FHN EXIGENT 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98026", sku: "7896181212560", descricao: "ACC FHN FIT 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 115.27, precoMG: 121.03 },
+      { codigo: "98025", sku: "7896181212553", descricao: "ACC FHN FIT 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 33.43, precoMG: 35.10 },
+      { codigo: "98028", sku: "7896181212584", descricao: "ACC FHN FIT 7,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98044", sku: "7896181212836", descricao: "ACC FHN IND 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98043", sku: "7896181212829", descricao: "ACC FHN IND 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98187", sku: "7896181215790", descricao: "ACC FHN IND 7+ 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 127.37, precoMG: 125.90 },
+      { codigo: "99732", sku: "7896181215783", descricao: "ACC FHN IND 7+ 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 36.95, precoMG: 38.80 },
+      { codigo: "98184", sku: "7896181215769", descricao: "ACC FHN KIT STERILI 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98183", sku: "7896181215752", descricao: "ACC FHN KIT STERILI 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98052", sku: "7896181213031", descricao: "ACC FHN KITTEN 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98587", sku: "7908248300919", descricao: "ACC FHN KITTEN 10,1KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 10.1, precoSP: 399.00, precoMG: 418.95 },
+      { codigo: "98051", sku: "7896181213024", descricao: "ACC FHN KITTEN 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98378", sku: "7896181298991", descricao: "ACC FHN KITTEN 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98588", sku: "7908248301107", descricao: "ACC FHN KITTEN STERILISED 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98190", sku: "7896181215875", descricao: "ACC FHN MOTHER BABY 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98189", sku: "7896181215868", descricao: "ACC FHN MOTHER BABY 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "99343", sku: "7908248300933", descricao: "ACC FHN MOTHER BABY 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98055", sku: "7896181213079", descricao: "ACC FHN SENSIBLE 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 114.90, precoMG: 120.65 },
+      { codigo: "98054", sku: "7896181213062", descricao: "ACC FHN SENSIBLE 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 34.90, precoMG: 36.65 },
+      { codigo: "98382", sku: "7896181299042", descricao: "ACC FHN SENSIBLE 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 209.90, precoMG: 220.40 },
+      { codigo: "98056", sku: "7896181213086", descricao: "ACC FHN SENSIBLE 7,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 7.5, precoSP: 299.00, precoMG: 313.95 },
+      { codigo: "98599", sku: "7908248300902", descricao: "ACC FHN STERILI 10,1KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 10.1, precoSP: 399.00, precoMG: 418.95 },
+      { codigo: "98169", sku: "7896181215523", descricao: "ACC FHN STERILI 12+ 1,5KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 1.5, precoSP: 129.90, precoMG: 136.40 },
+      { codigo: "98168", sku: "7896181215516", descricao: "ACC FHN STERILI 12+ 400G", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 0.4, precoSP: 38.48, precoMG: 40.40 },
+      { codigo: "99442", sku: "7908248301800", descricao: "ACC FHN STERILI 12+ 4KG", linha: "FELINE", familia: "FELINE NUTRITION", food: "DRY", pesoKg: 4.0, precoSP: 219.90, precoMG: 230.88 },
+      { codigo: "99274", sku: "7908248301985", descricao: "ACC FCN HAIR&SKIN CHUNKS IN GRAVY WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 11.75 },
+      { codigo: "98259", sku: "7896181217480", descricao: "ACC FHN AGEING 12+ WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: null, precoMG: 9.90 },
+      { codigo: "98260", sku: "7896181217497", descricao: "ACC FHN INSTINCTIVE 7+ WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98117", sku: "7896181214113", descricao: "ACC FHN INSTINCTIVE WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98119", sku: "7896181214137", descricao: "ACC FHN KITTEN WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98246", sku: "7896181217213", descricao: "ACC FHN M BABY CAT WET 195G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.195, precoSP: 22.90, precoMG: 23.92 },
+      { codigo: "98857", sku: "7908248300858", descricao: "ACC FHN STERILIS GELAT WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98245", sku: "7896181217190", descricao: "ACC FHN STERILIS SALSA WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "98856", sku: "7908248300865", descricao: "ACC FHN STERILISE PATE WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: 9.90 },
+      { codigo: "99270", sku: "7908248301947", descricao: "ACC FCN HAIR & SKIN JELLY WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: null, precoMG: null },
+      { codigo: "99272", sku: "7908248301961", descricao: "ACC FCN LIGHT JELLY WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: null, precoMG: null },
+      { codigo: "100052", sku: "7908248302463", descricao: "ACC FHN AGEING 11+ CIG WET 85G", linha: "FELINE", familia: "FELINE WET", food: "WET", pesoKg: 0.085, precoSP: 9.90, precoMG: null }
+    ];
+
+    let estadoAtual = "MG";
+
+    const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const fmtPeso = (kg) => kg < 1 ? `${Math.round(kg * 1000)}G` : `${String(kg).replace(".", ",")}KG`;
+
+    const grid = document.getElementById("grid");
+    const busca = document.getElementById("busca");
+    const linhaSelect = document.getElementById("linha");
+    const familiaSelect = document.getElementById("familia");
+    const pesoSelect = document.getElementById("peso");
+    const ordenacao = document.getElementById("ordenacao");
+    const contador = document.getElementById("contador");
+    const btnSP = document.getElementById("btn-sp");
+    const btnMG = document.getElementById("btn-mg");
+    const btnLimpar = document.getElementById("btn-limpar");
+    const ufIndicador = document.getElementById("uf-indicador");
+
+    function obterPreco(p) {
+      const val = estadoAtual === "MG" ? p.precoMG : p.precoSP;
+      return typeof val === "number" && !Number.isNaN(val) ? val : null;
+    }
+
+    function produtosComPrecoAtivo() {
+      return produtos.filter((p) => obterPreco(p) !== null);
+    }
+
+    function correspondeTexto(p, termo) {
+      if (!termo) return true;
+      return (
+        p.descricao.toLowerCase().includes(termo) ||
+        p.sku.toLowerCase().includes(termo) ||
+        p.codigo.toLowerCase().includes(termo)
+      );
+    }
+
+    function atualizarFiltrosInteligentes() {
+      const ativos = produtosComPrecoAtivo();
+      const termo = busca.value.trim().toLowerCase();
+      let linhaSel = linhaSelect.value;
+      let familiaSel = familiaSelect.value;
+      let pesoSel = pesoSelect.value;
+
+      const baseLinha = ativos.filter(p =>
+        correspondeTexto(p, termo) &&
+        (familiaSel === "TODAS" || p.familia === familiaSel) &&
+        (pesoSel === "TODOS" || String(p.pesoKg) === pesoSel)
+      );
+      const contagemLinha = new Map();
+      baseLinha.forEach(p => contagemLinha.set(p.linha, (contagemLinha.get(p.linha) || 0) + 1));
+      if (linhaSel !== "TODAS" && !contagemLinha.has(linhaSel)) {
+        linhaSel = "TODAS";
+      }
+
+      const baseFamilia = ativos.filter(p =>
+        correspondeTexto(p, termo) &&
+        (linhaSel === "TODAS" || p.linha === linhaSel) &&
+        (pesoSel === "TODOS" || String(p.pesoKg) === pesoSel)
+      );
+      const contagemFamilia = new Map();
+      baseFamilia.forEach(p => contagemFamilia.set(p.familia, (contagemFamilia.get(p.familia) || 0) + 1));
+      if (familiaSel !== "TODAS" && !contagemFamilia.has(familiaSel)) {
+        familiaSel = "TODAS";
+      }
+
+      const basePeso = ativos.filter(p =>
+        correspondeTexto(p, termo) &&
+        (linhaSel === "TODAS" || p.linha === linhaSel) &&
+        (familiaSel === "TODAS" || p.familia === familiaSel)
+      );
+      const contagemPeso = new Map();
+      basePeso.forEach(p => {
+        const k = String(p.pesoKg);
+        contagemPeso.set(k, (contagemPeso.get(k) || 0) + 1);
+      });
+      if (pesoSel !== "TODOS" && !contagemPeso.has(pesoSel)) {
+        pesoSel = "TODOS";
+      }
+
+      linhaSelect.innerHTML = `<option value="TODAS">Todas as linhas (${contagemLinha.size})</option>`;
+      [...contagemLinha.keys()].sort().forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l;
+        opt.textContent = `${l} (${contagemLinha.get(l)})`;
+        linhaSelect.appendChild(opt);
+      });
+      linhaSelect.value = linhaSel;
+
+      familiaSelect.innerHTML = `<option value="TODAS">Todas as famílias (${contagemFamilia.size})</option>`;
+      [...contagemFamilia.keys()].sort().forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f;
+        opt.textContent = `${f} (${contagemFamilia.get(f)})`;
+        familiaSelect.appendChild(opt);
+      });
+      familiaSelect.value = familiaSel;
+
+      pesoSelect.innerHTML = `<option value="TODOS">Todos os pesos (${contagemPeso.size})</option>`;
+      [...contagemPeso.keys()].sort((a, b) => Number(a) - Number(b)).forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = `${fmtPeso(Number(k))} (${contagemPeso.get(k)})`;
+        pesoSelect.appendChild(opt);
+      });
+      pesoSelect.value = pesoSel;
+    }
+
+    function definirEstado(uf) {
+      estadoAtual = uf;
+      if (uf === "SP") {
+        document.body.classList.remove("uf-mg");
+        document.body.classList.add("uf-sp");
+        btnSP.classList.add("ativo-sp");
+        btnMG.classList.remove("ativo-mg");
+        ufIndicador.textContent = "TABELA SP";
+      } else {
+        document.body.classList.remove("uf-sp");
+        document.body.classList.add("uf-mg");
+        btnMG.classList.add("ativo-mg");
+        btnSP.classList.remove("ativo-sp");
+        ufIndicador.textContent = "TABELA MG";
+      }
+      render();
+    }
+
+    function render() {
+      atualizarFiltrosInteligentes();
+
+      const termo = busca.value.trim().toLowerCase();
+      const linhaSel = linhaSelect.value;
+      const familiaSel = familiaSelect.value;
+      const pesoSel = pesoSelect.value;
+      const ordSel = ordenacao.value;
+
+      let lista = produtosComPrecoAtivo().filter((p) => {
+        const matchTexto = correspondeTexto(p, termo);
+        const matchLinha = linhaSel === "TODAS" || p.linha === linhaSel;
+        const matchFamilia = familiaSel === "TODAS" || p.familia === familiaSel;
+        const matchPeso = pesoSel === "TODOS" || String(p.pesoKg) === pesoSel;
+        return matchTexto && matchLinha && matchFamilia && matchPeso;
+      });
+
+      if (ordSel === "menor_preco") {
+        lista.sort((a, b) => obterPreco(a) - obterPreco(b));
+      }
+      if (ordSel === "maior_preco") {
+        lista.sort((a, b) => obterPreco(b) - obterPreco(a));
+      }
+
+      contador.textContent = `${lista.length} produto(s) com preço • Preço Sugestão ${estadoAtual}`;
+
+      grid.innerHTML = lista.map((p) => {
+        const preco = obterPreco(p);
+
+        return `
+          <div class="card">
+            <div class="img-box">
+              <img
+                src="${p.codigo}.png"
+                alt="${p.descricao}"
+                onerror="
+                  if (!this.dataset.tentouJpg) {
+                    this.dataset.tentouJpg = '1';
+                    this.src = '${p.codigo}.jpg';
+                  } else {
+                    this.style.display = 'none';
+                  }
+                "
+              />
+            </div>
+            <div class="corpo">
+              <div class="meta">Cód: ${p.codigo} • EAN: ${p.sku} • ${p.linha}</div>
+              <div class="nome">${p.descricao}</div>
+              <div class="preco-label">Preço Sugestão (${estadoAtual})</div>
+              <div class="preco-sugestao">${fmtBRL(preco)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    btnSP.addEventListener("click", () => definirEstado("SP"));
+    btnMG.addEventListener("click", () => definirEstado("MG"));
+    btnLimpar.addEventListener("click", () => {
+      busca.value = "";
+      linhaSelect.value = "TODAS";
+      familiaSelect.value = "TODAS";
+      pesoSelect.value = "TODOS";
+      ordenacao.value = "padrao";
+      render();
+    });
+    busca.addEventListener("input", render);
+    linhaSelect.addEventListener("change", render);
+    familiaSelect.addEventListener("change", render);
+    pesoSelect.addEventListener("change", render);
+    ordenacao.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
