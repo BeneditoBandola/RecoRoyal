@@ -309,7 +309,13 @@
       font-size: 0.95rem;
     }
 
-    input {
+    .input-cod5 {
+      flex: 0 0 185px;
+      min-width: 165px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input.input-busca {
       flex: 1;
       min-width: 220px;
     }
@@ -466,7 +472,16 @@
     </div>
 
     <div class="controles">
-      <input id="busca" type="text" placeholder="Buscar por código Minassal, EAN ou descrição..." />
+      <input
+        id="cod-minassal"
+        type="text"
+        class="input-cod5"
+        inputmode="numeric"
+        maxlength="5"
+        placeholder="Cód. Minassal (5 dígitos)"
+        aria-label="Consulta por código Minassal de 5 dígitos"
+      />
+      <input id="busca" type="text" class="input-busca" placeholder="Buscar por código Minassal, EAN ou descrição..." />
       <select id="linha">
         <option value="TODAS">Todas as linhas</option>
       </select>
@@ -618,6 +633,7 @@
     const fmtPeso = (kg) => kg < 1 ? `${Math.round(kg * 1000)}G` : `${String(kg).replace(".", ",")}KG`;
 
     const grid = document.getElementById("grid");
+    const codMinassalInput = document.getElementById("cod-minassal");
     const busca = document.getElementById("busca");
     const linhaSelect = document.getElementById("linha");
     const familiaSelect = document.getElementById("familia");
@@ -638,6 +654,11 @@
       return produtos.filter((p) => obterPreco(p) !== null);
     }
 
+    function correspondeCodMinassal(p, codFiltro) {
+      if (!codFiltro) return true;
+      return String(p.codigo).trim().startsWith(codFiltro);
+    }
+
     function correspondeTexto(p, termo) {
       if (!termo) return true;
       return (
@@ -649,12 +670,14 @@
 
     function atualizarFiltrosInteligentes() {
       const ativos = produtosComPrecoAtivo();
+      const codFiltro = codMinassalInput.value.trim();
       const termo = busca.value.trim().toLowerCase();
       let linhaSel = linhaSelect.value;
       let familiaSel = familiaSelect.value;
       let pesoSel = pesoSelect.value;
 
       const baseLinha = ativos.filter(p =>
+        correspondeCodMinassal(p, codFiltro) &&
         correspondeTexto(p, termo) &&
         (familiaSel === "TODAS" || p.familia === familiaSel) &&
         (pesoSel === "TODOS" || String(p.pesoKg) === pesoSel)
@@ -666,6 +689,7 @@
       }
 
       const baseFamilia = ativos.filter(p =>
+        correspondeCodMinassal(p, codFiltro) &&
         correspondeTexto(p, termo) &&
         (linhaSel === "TODAS" || p.linha === linhaSel) &&
         (pesoSel === "TODOS" || String(p.pesoKg) === pesoSel)
@@ -677,6 +701,7 @@
       }
 
       const basePeso = ativos.filter(p =>
+        correspondeCodMinassal(p, codFiltro) &&
         correspondeTexto(p, termo) &&
         (linhaSel === "TODAS" || p.linha === linhaSel) &&
         (familiaSel === "TODAS" || p.familia === familiaSel)
@@ -739,6 +764,7 @@
     function render() {
       atualizarFiltrosInteligentes();
 
+      const codFiltro = codMinassalInput.value.trim();
       const termo = busca.value.trim().toLowerCase();
       const linhaSel = linhaSelect.value;
       const familiaSel = familiaSelect.value;
@@ -746,11 +772,12 @@
       const ordSel = ordenacao.value;
 
       let lista = produtosComPrecoAtivo().filter((p) => {
+        const matchCod5 = correspondeCodMinassal(p, codFiltro);
         const matchTexto = correspondeTexto(p, termo);
         const matchLinha = linhaSel === "TODAS" || p.linha === linhaSel;
         const matchFamilia = familiaSel === "TODAS" || p.familia === familiaSel;
         const matchPeso = pesoSel === "TODOS" || String(p.pesoKg) === pesoSel;
-        return matchTexto && matchLinha && matchFamilia && matchPeso;
+        return matchCod5 && matchTexto && matchLinha && matchFamilia && matchPeso;
       });
 
       if (ordSel === "menor_preco") {
@@ -792,9 +819,15 @@
       }).join("");
     }
 
+    codMinassalInput.addEventListener("input", () => {
+      codMinassalInput.value = codMinassalInput.value.replace(/\D/g, "").slice(0, 5);
+      render();
+    });
+
     btnSP.addEventListener("click", () => definirEstado("SP"));
     btnMG.addEventListener("click", () => definirEstado("MG"));
     btnLimpar.addEventListener("click", () => {
+      codMinassalInput.value = "";
       busca.value = "";
       linhaSelect.value = "TODAS";
       familiaSelect.value = "TODAS";
